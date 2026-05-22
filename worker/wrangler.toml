@@ -1,0 +1,46 @@
+name = "conversion-tracker-worker"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ---------------------------------------------------------------------------
+# 公開変数（非シークレット）
+#   - シークレットは `wrangler secret put <NAME>` で登録する
+#     登録すべきもの:
+#       - IP_SALT          (events.ip_hash 用のソルト)
+#       - DASHBOARD_TOKEN  (/api/* の Bearer トークン)
+#       - SLACK_WEBHOOK_URL  (Phase 5: Slack 通知用 Incoming Webhook)
+#   - ローカル開発時は worker/.dev.vars に同名のキーで記述する
+# ---------------------------------------------------------------------------
+[vars]
+ALLOWED_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+# Slack 通知メッセージのダッシュボードリンク先 (環境ごとに上書き推奨)
+DASHBOARD_BASE_URL = "http://localhost:3000"
+
+# ---------------------------------------------------------------------------
+# D1 バインディング
+#   - 初回は `wrangler d1 create conversion_tracker` で DB を作り
+#     出力された database_id を以下にコピーする
+# ---------------------------------------------------------------------------
+[[d1_databases]]
+binding = "DB"
+database_name = "conversion_tracker"
+database_id = "REPLACE_ME_WITH_ACTUAL_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# ---------------------------------------------------------------------------
+# Cron Triggers
+#   "*/30 * * * *" : セッション集約 (30 分毎)
+#   "0 0 * * *"    : UTC 00:00 = JST 09:00 → 朝の Slack ダイジェスト送信
+# ---------------------------------------------------------------------------
+[triggers]
+crons = ["*/30 * * * *", "0 0 * * *"]
+
+# ---------------------------------------------------------------------------
+# Observability
+# ---------------------------------------------------------------------------
+[observability]
+enabled = true
+
+[build]
+command = ""

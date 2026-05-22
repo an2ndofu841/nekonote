@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Conversion Tracker - test page</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --panel: #1e293b;
+        --line: #334155;
+        --fg: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --ok: #4ade80;
+        --warn: #fbbf24;
+        --bad: #f87171;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 20px;
+      }
+      h1 { margin: 0 0 4px; font-size: 22px; }
+      h2 { margin: 28px 0 10px; font-size: 16px; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+      .lede { color: var(--muted); margin: 0 0 16px; }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px 18px;
+      }
+      button {
+        background: var(--accent);
+        color: #0f172a;
+        border: 0;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin: 4px 4px 0 0;
+        font-size: 13px;
+      }
+      button.ghost { background: #334155; color: var(--fg); }
+      button:hover { filter: brightness(1.1); }
+      input, textarea {
+        background: #0f172a;
+        border: 1px solid var(--line);
+        color: var(--fg);
+        padding: 8px 10px;
+        border-radius: 6px;
+        width: 100%;
+        font: inherit;
+      }
+      label { display: block; margin: 6px 0 12px; }
+      label > span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+      a[data-track] { color: var(--accent); }
+      .scroll-content { padding: 60vh 0; line-height: 1.8; }
+      .scroll-content p { margin: 0 0 1.5em; color: var(--muted); }
+      .right {
+        position: sticky; top: 24px; align-self: start;
+        max-height: calc(100vh - 48px);
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      .events {
+        background: #0b1221;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+      .ev { padding: 6px 8px; border-bottom: 1px dashed var(--line); }
+      .ev:last-child { border-bottom: 0; }
+      .ev .name { color: var(--ok); font-weight: 700; }
+      .ev .time { color: var(--muted); float: right; font-size: 11px; }
+      .ev pre { margin: 4px 0 0; white-space: pre-wrap; word-break: break-all; color: #cbd5e1; }
+      .legend { color: var(--muted); font-size: 12px; }
+      .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: #334155; color: var(--fg); margin-left: 4px; }
+      .meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+      @media (max-width: 900px) {
+        .wrap { grid-template-columns: 1fr; }
+        .right { position: static; max-height: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <main>
+        <h1>Conversion Tracker — test</h1>
+        <p class="lede">
+          下のボタン・フォームを操作するとリアルタイムで右側にイベントが表示されます。
+          <span class="pill" id="endpoint-pill">endpoint: ?</span>
+        </p>
+
+        <section class="card">
+          <h2 style="margin-top:0">手動 API</h2>
+          <div>
+            <button id="btn-track">window.track('demo_clicked')</button>
+            <button id="btn-cv">window.trackConversion('purchase', 1980)</button>
+            <button id="btn-cv2">window.trackConversion('contact')</button>
+            <button id="btn-id" class="ghost">window.identify('user-42')</button>
+            <button id="btn-flush" class="ghost">flush 強制</button>
+          </div>
+          <p class="meta">trackConversion は内部で event="conversion" + props.type/value を送信します。</p>
+        </section>
+
+        <section class="card">
+          <h2>data-track="click"（自動クリック）</h2>
+          <p class="legend">data-track-label の値が props.label に入ります。</p>
+          <a href="#signup" data-track="click" data-track-label="header_cta">無料登録</a>
+          &nbsp;·&nbsp;
+          <a href="#pricing" data-track="click" data-track-label="pricing_link">料金プラン</a>
+          &nbsp;·&nbsp;
+          <button data-track="click" data-track-label="hero_cta_button" class="ghost">資料DL</button>
+        </section>
+
+        <section class="card">
+          <h2>SPA pageview（history.pushState）</h2>
+          <p class="legend">URL を書き換えると pageview が発火します。</p>
+          <button id="btn-nav-a">/page-a に遷移</button>
+          <button id="btn-nav-b">/page-b に遷移</button>
+          <button id="btn-back" class="ghost">popstate（戻る）</button>
+        </section>
+
+        <section class="card">
+          <h2>フォーム（form_*）</h2>
+          <p class="legend">最初のフォーカスで <code>form_start</code>、各 focus/blur、<code>form_submit</code>。送信せずにタブを切り替えると <code>form_abandon</code>。</p>
+          <form id="contact-form" name="main_contact" onsubmit="event.preventDefault();">
+            <label><span>お名前</span><input name="name" placeholder="Taro" /></label>
+            <label><span>メール</span><input name="email" type="email" placeholder="taro@example.com" /></label>
+            <label><span>会社名</span><input name="company" placeholder="任意" /></label>
+            <label><span>お問い合わせ内容</span><textarea name="message" rows="3"></textarea></label>
+            <button type="submit">送信</button>
+            <button type="button" class="ghost" id="btn-leave">この後にタブ切り替え（abandon）</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>スクロール深度</h2>
+          <p class="legend">下までスクロールすると 25 / 50 / 75 / 100% で <code>scroll_depth</code> が発火します。</p>
+          <div class="scroll-content">
+            <p>↓ ここから長いコンテンツです。スクロールしてみてください。</p>
+            <p>The greatest enemy of knowledge is not ignorance, it is the illusion of knowledge.</p>
+            <p>Marketing is not the art of finding clever ways to dispose of what you make. It is the art of creating genuine customer value.</p>
+            <p>If you can't measure it, you can't improve it. — Peter Drucker</p>
+            <p>The best marketing doesn't feel like marketing.</p>
+            <p>People do not buy goods and services. They buy relations, stories and magic.</p>
+            <p>Content is fire. Social media is gasoline.</p>
+            <p>Make the customer the hero of your story.</p>
+            <p>Don't be afraid to get creative and experiment with your marketing.</p>
+            <p>Half the money I spend on advertising is wasted; the trouble is, I don't know which half.</p>
+            <p>↑ ここまで。</p>
+          </div>
+        </section>
+      </main>
+
+      <aside class="right">
+        <div class="card" style="padding: 12px 14px;">
+          <strong>ライブイベント</strong>
+          <div class="legend" style="margin-top:4px">data-debug="true" の <code>ct:debug</code> CustomEvent を購読しています。</div>
+          <div style="margin-top:8px">
+            <button id="btn-clear" class="ghost" style="font-size:11px;padding:4px 8px;">クリア</button>
+            <span class="pill" id="count-pill">0 件</span>
+          </div>
+        </div>
+        <div class="events" id="events"></div>
+      </aside>
+    </div>
+
+    <!--
+      開発時は同じ origin に配信した worker dev サーバ（http://localhost:8787）に
+      送信できるよう wrangler.toml の ALLOWED_ORIGINS に
+      http://localhost:5173 を含めておく。
+    -->
+    <script
+      src="dist/tracker.min.js"
+      data-endpoint="http://localhost:8787/collect"
+      data-site="tracker-dev"
+      data-debug="true"></script>
+
+    <script>
+      // ---- イベントログ表示 ----
+      const $events = document.getElementById('events');
+      const $count = document.getElementById('count-pill');
+      const $endpoint = document.getElementById('endpoint-pill');
+      const trackerScript = document.querySelector('script[data-endpoint]');
+      $endpoint.textContent = 'endpoint: ' + (trackerScript?.dataset.endpoint ?? '(none)');
+
+      let n = 0;
+      window.addEventListener('ct:debug', (e) => {
+        n++;
+        $count.textContent = n + ' 件';
+        const ev = e.detail;
+        const div = document.createElement('div');
+        div.className = 'ev';
+        const time = new Date(ev.ts).toLocaleTimeString();
+        div.innerHTML =
+          `<span class="time">${time}</span>` +
+          `<span class="name">${ev.event}</span>` +
+          (ev.props ? `<pre>${escape(JSON.stringify(ev.props, null, 2))}</pre>` : '');
+        $events.prepend(div);
+      });
+
+      function escape(s) {
+        return String(s)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;');
+      }
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        $events.innerHTML = '';
+        n = 0; $count.textContent = '0 件';
+      });
+
+      // ---- ボタン ----
+      const safe = (fn) => () => { try { fn(); } catch (e) { console.warn(e); } };
+      document.getElementById('btn-track').addEventListener('click', safe(() => window.track('demo_clicked', { source: 'test_page' })));
+      document.getElementById('btn-cv').addEventListener('click', safe(() => window.trackConversion('purchase', 1980, { plan: 'starter' })));
+      document.getElementById('btn-cv2').addEventListener('click', safe(() => window.trackConversion('contact')));
+      document.getElementById('btn-id').addEventListener('click', safe(() => window.identify('user-42', { plan: 'pro' })));
+      document.getElementById('btn-flush').addEventListener('click', safe(() => window.dispatchEvent(new Event('pagehide'))));
+      document.getElementById('btn-nav-a').addEventListener('click', safe(() => history.pushState({}, '', '/page-a')));
+      document.getElementById('btn-nav-b').addEventListener('click', safe(() => history.pushState({}, '', '/page-b')));
+      document.getElementById('btn-back').addEventListener('click', safe(() => history.back()));
+      document.getElementById('btn-leave').addEventListener('click', safe(() =>
+        alert('一旦タブを切り替えてください。visibilitychange で form_abandon + session_end が送信されます。'),
+      ));
+    </script>
+  </body>
+</html>

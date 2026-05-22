@@ -1,0 +1,28 @@
+{
+  "name": "conversion-tracker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "マーケプロ向け自作コンバージョン計測・分析システム",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev:worker": "pnpm --filter @conversion-tracker/worker dev",
+    "dev:dashboard": "pnpm --filter @conversion-tracker/dashboard dev",
+    "dev:tracker": "pnpm --filter @conversion-tracker/tracker dev",
+    "build": "pnpm -r build",
+    "build:tracker": "pnpm --filter @conversion-tracker/tracker build",
+    "build:worker": "pnpm --filter @conversion-tracker/worker build",
+    "build:dashboard": "pnpm --filter @conversion-tracker/dashboard build",
+    "deploy:worker": "pnpm --filter @conversion-tracker/worker deploy",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "clean": "pnpm -r clean && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

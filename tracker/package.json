@@ -1,0 +1,25 @@
+{
+  "name": "@conversion-tracker/tracker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ブラウザに配信する Vanilla JS 計測タグ（〜4KB 目標）",
+  "type": "module",
+  "main": "dist/tracker.min.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "node build.mjs --watch",
+    "build": "node build.mjs",
+    "size": "node build.mjs --check-only",
+    "serve": "node serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo 'TODO: lint 設定予定'",
+    "test": "echo 'TODO: test 設定予定'",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.3"
+  }
+}

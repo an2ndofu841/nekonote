@@ -1,0 +1,9 @@
+# ローカル開発用シークレット（wrangler dev が読み込みます）
+# 本番では `wrangler secret put <NAME>` で登録してください。
+
+IP_SALT=local-dev-salt-please-change
+DASHBOARD_TOKEN=local-dev-token
+
+# Slack Incoming Webhook (Phase 5)
+# 設定しないと通知は no-op、ダッシュボードのテスト送信も "未設定" を返します
+# SLACK_WEBHOOK_URL=https://hooks.slack.com/services/T000/B000/XXXX
