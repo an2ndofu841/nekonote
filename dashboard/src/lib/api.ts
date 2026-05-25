@@ -31,7 +31,16 @@ import type {
   UtmResponse,
 } from './types';
 
-const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8787';
+const RAW_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+// 空文字 / 不正な値で fetch が壊れないよう正規化。
+//  - 末尾 / を除去
+//  - 空文字なら安全な dummy URL を入れて fetch は必ず失敗 → fallback で済む
+const BASE = (() => {
+  const v = RAW_BASE.trim().replace(/\/$/, '');
+  if (!v) return 'http://localhost:8787';
+  if (!/^https?:\/\//i.test(v)) return `https://${v}`;
+  return v;
+})();
 const TOKEN = process.env.DASHBOARD_API_TOKEN ?? 'local-dev-token';
 
 /** 'YYYY-MM-DD' を JST の 0 時のミリ秒に変換 */
@@ -69,15 +78,19 @@ async function api<T>(
   query?: Record<string, string | number | undefined | null>,
   opts: ApiOpts = {},
 ): Promise<T> {
-  const url = new URL(path, BASE);
-  if (query) {
-    for (const [k, v] of Object.entries(query)) {
-      if (v === undefined || v === null) continue;
-      url.searchParams.set(k, String(v));
-    }
-  }
+  // どこで投げられても fallback を返すよう全体を try/catch で囲む
+  // (URL 構築 / fetch / json parse のいずれが失敗しても UI は壊れない)
+  let urlStr = `${BASE}${path}`;
   try {
-    const res = await fetch(url.toString(), {
+    const url = new URL(path, BASE);
+    if (query) {
+      for (const [k, v] of Object.entries(query)) {
+        if (v === undefined || v === null) continue;
+        url.searchParams.set(k, String(v));
+      }
+    }
+    urlStr = url.toString();
+    const res = await fetch(urlStr, {
       headers: { Authorization: `Bearer ${TOKEN}` },
       next: { revalidate: opts.revalidate ?? 60 },
       signal: opts.signal,
@@ -85,10 +98,9 @@ async function api<T>(
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     return (await res.json()) as T;
   } catch (err) {
-    if (process.env.NODE_ENV === 'development') {
-      // eslint-disable-next-line no-console
-      console.warn(`[api] ${url.toString()} failed:`, err);
-    }
+    // 本番でも 1 行だけ警告を残す (Vercel のランタイムログから原因追跡しやすく)
+    // eslint-disable-next-line no-console
+    console.warn(`[api] ${urlStr} failed:`, err instanceof Error ? err.message : err);
     return fallback;
   }
 }
