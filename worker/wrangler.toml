@@ -13,7 +13,7 @@ compatibility_flags = ["nodejs_compat"]
 #   - ローカル開発時は worker/.dev.vars に同名のキーで記述する
 # ---------------------------------------------------------------------------
 [vars]
-ALLOWED_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+ALLOWED_ORIGINS = "https://nekonote-huyouhin.co.jp,http://localhost:3000,http://127.0.0.1:3000"
 # Slack 通知メッセージのダッシュボードリンク先 (環境ごとに上書き推奨)
 DASHBOARD_BASE_URL = "http://localhost:3000"
 
@@ -25,7 +25,7 @@ DASHBOARD_BASE_URL = "http://localhost:3000"
 [[d1_databases]]
 binding = "DB"
 database_name = "conversion_tracker"
-database_id = "REPLACE_ME_WITH_ACTUAL_D1_DATABASE_ID"
+database_id = "1ae4de96-e4da-4915-9db8-e89b3ca17b96"
 migrations_dir = "migrations"
 
 # ---------------------------------------------------------------------------
