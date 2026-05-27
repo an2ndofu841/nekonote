@@ -516,10 +516,11 @@ function normalizeGoalPatch(body: Record<string, unknown>): Record<string, unkno
   const out: Record<string, unknown> = {};
   if (typeof body.name === 'string') out.name = body.name;
   if (typeof body.event_name === 'string') out.event_name = body.event_name;
-  if (typeof body.props_filter === 'string') out.props_filter = body.props_filter;
+  if (typeof body.props_filter === 'string') out.props_filter = body.props_filter || null;
   else if (body.props_filter !== undefined)
     out.props_filter = body.props_filter ? JSON.stringify(body.props_filter) : null;
-  if (typeof body.value_field === 'string') out.value_field = body.value_field;
+  if (typeof body.value_field === 'string') out.value_field = body.value_field || null;
+  else if (body.value_field === null) out.value_field = null;
   if (typeof body.target_per_period === 'number') out.target_per_period = body.target_per_period;
   if (typeof body.is_active === 'boolean') out.is_active = body.is_active ? 1 : 0;
   return out;
