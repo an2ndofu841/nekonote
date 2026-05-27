@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -150,6 +151,9 @@ export function GoalEditor({ goals }: Props) {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>新しいゴール</DialogTitle>
+              <DialogDescription>
+                event_name と props_filter (任意) でカウント対象を絞り込みます。
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
               <div>

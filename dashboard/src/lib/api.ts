@@ -68,6 +68,7 @@ export function periodToQuery(p: ResolvedPeriod): PeriodQuery {
 }
 
 interface ApiOpts {
+  /** 0 を渡すと no-store (常にフレッシュ取得) */
   revalidate?: number;
   signal?: AbortSignal;
 }
@@ -90,9 +91,12 @@ async function api<T>(
       }
     }
     urlStr = url.toString();
+    const revalidate = opts.revalidate ?? 60;
     const res = await fetch(urlStr, {
       headers: { Authorization: `Bearer ${TOKEN}` },
-      next: { revalidate: opts.revalidate ?? 60 },
+      ...(revalidate === 0
+        ? { cache: 'no-store' as const }
+        : { next: { revalidate } }),
       signal: opts.signal,
     });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -337,7 +341,8 @@ export async function fetchExperiment(
 }
 
 export async function fetchGoals(): Promise<GoalsResponse> {
-  return api<GoalsResponse>('/api/goals', { rows: [] });
+  // ゴール一覧は件数が少なく、登録直後に即時反映したいので no-store
+  return api<GoalsResponse>('/api/goals', { rows: [] }, undefined, { revalidate: 0 });
 }
 
 // =============================================================================
