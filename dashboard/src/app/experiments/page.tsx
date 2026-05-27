@@ -3,12 +3,11 @@ import { Beaker } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { DataTable, type Column } from '@/components/DataTable';
 import { fetchExperiment } from '@/lib/api';
 import { resolvePeriod } from '@/lib/period';
-import { formatNumber, formatPercent } from '@/lib/format';
 import type { ExperimentVariant } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { ExperimentTable } from './ExperimentTable';
 
 export const revalidate = 60;
 export const dynamic = 'force-dynamic';
@@ -112,39 +111,6 @@ export default async function ExperimentsPage({
       )}
     </div>
   );
-}
-
-function ExperimentTable({ rows }: { rows: ExperimentVariant[] }) {
-  const columns: Column<ExperimentVariant>[] = [
-    {
-      key: 'variant',
-      header: 'Variant',
-      sortValue: (r) => r.variant,
-      render: (r) => <span className="font-mono text-sm font-semibold">{r.variant}</span>,
-    },
-    {
-      key: 'sessions',
-      header: 'Sessions',
-      align: 'right',
-      sortValue: (r) => r.sessions,
-      render: (r) => formatNumber(r.sessions),
-    },
-    {
-      key: 'cv',
-      header: 'CV',
-      align: 'right',
-      sortValue: (r) => r.conversions,
-      render: (r) => formatNumber(r.conversions),
-    },
-    {
-      key: 'cvr',
-      header: 'CVR',
-      align: 'right',
-      sortValue: (r) => r.cvr,
-      render: (r) => <span className="font-bold tabular">{formatPercent(r.cvr)}</span>,
-    },
-  ];
-  return <DataTable rows={rows} columns={columns} initialSortKey="cvr" />;
 }
 
 function Stat({
