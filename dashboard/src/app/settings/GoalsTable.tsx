@@ -16,6 +16,18 @@ export function GoalsTable({ rows }: { rows: Goal[] }) {
       render: (r) => <span className="font-mono text-xs">{r.event_name}</span>,
     },
     {
+      key: 'props_filter',
+      header: 'props_filter',
+      render: (r) => (
+        <span
+          className="font-mono text-[11px] text-muted-foreground break-all"
+          title={r.props_filter ?? ''}
+        >
+          {r.props_filter ?? '—'}
+        </span>
+      ),
+    },
+    {
       key: 'value',
       header: '価値フィールド',
       render: (r) => (
